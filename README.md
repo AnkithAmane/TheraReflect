@@ -1,162 +1,49 @@
-# TheraReflect - Mental Health Platform
+# TheraReflect
 
-TheraReflect is a comprehensive mental health platform that connects patients with licensed therapists, providing a safe space for mental health support and therapy services.
+TheraReflect is a mental-health platform connecting patients with licensed therapists. This repo has a Spring Boot backend (Java 17+, Maven), server-side Thymeleaf templates, and a Next.js frontend.
 
-## 🌟 Features
+Key improvements added on branch 'final-feature-branch':
+- GitHub Actions CI workflow (build & tests for backend and frontend)
+- Dockerfile + docker-compose to run MySQL, backend, and frontend locally
+- Flyway initial migration (V1) for database schema
+- OpenAPI stub (openapi.yaml)
+- .env.example and a clear README to run the project locally
 
-### 👥 User Management
-- **Patient Registration & Login**: Secure signup and authentication for patients
-- **Therapist Registration & Login**: Professional registration with specialty and availability
-- **Dual User Types**: Separate dashboards and functionalities for patients and therapists
-- **Secure Authentication**: Custom password hashing with SHA-256 and salt
+Quickstart (recommended: Docker)
+1. Copy env file:
+   cp .env.example .env
+   Fill JWT_SECRET and any DB overrides.
 
-### 💻 Web Interface
-- **Responsive Design**: Modern, mobile-friendly interface using Bootstrap 5
-- **Interactive Forms**: User-friendly signup and login forms with validation
-- **Dashboard Views**: Personalized dashboards for both patients and therapists
-- **Seamless Navigation**: Intuitive user experience across all pages
+2. Start services:
+   docker-compose up --build
 
-### 🗄️ Database Integration
-- **MySQL Database**: Persistent data storage with proper relationships
-- **JPA/Hibernate**: Object-relational mapping for efficient data management
-- **Data Validation**: Input validation and constraints at database level
-- **Scalable Architecture**: Ready for production deployment
+Endpoints
+- Backend (Spring Boot): http://localhost:8081
+- Frontend (Next.js): http://localhost:3000
+- Swagger/OpenAPI (when enabled): http://localhost:8081/swagger-ui.html
 
-## 🚀 Technology Stack
+Running locally without Docker
+- Backend:
+  ./mvnw spring-boot:run
+- Frontend:
+  cd frontend/therareflect
+  npm install
+  npm run dev
 
-- **Backend**: Spring Boot 3.2.5, Java 17+
-- **Frontend**: Thymeleaf, HTML5, CSS3, Bootstrap 5
-- **Database**: MySQL 8.0+
-- **Security**: Custom authentication system
-- **Build Tool**: Maven
-- **ORM**: JPA/Hibernate
+Next recommended enhancements (not included in this commit)
+- Replace custom SHA-256 password hashing with BCrypt and migrate existing users
+- Add JWT-based API auth (secure REST endpoints used by the Next frontend)
+- Add appointment booking UI + calendar integration
+- Add real-time chat (WebSockets) and an optional video integration
+- Add ESLint/Prettier, Spotless, Husky pre-commit hooks, and unit/integration tests
+- Add CONTRIBUTING.md, CODEOWNERS, and PR/issue templates
 
-## 📁 Project Structure
+Security notes
+- Do not commit secrets. Use repository secrets for CI (JWT_SECRET).
+- Make sure to enable HTTPS in production and secure DB credentials.
 
-```
-TheraReflect/
-├── src/
-│   ├── main/
-│   │   ├── java/com/example/mentalhealth/
-│   │   │   ├── controller/          # Web controllers
-│   │   │   ├── entity/             # Database entities
-│   │   │   ├── repository/         # Data access layer
-│   │   │   ├── service/            # Business logic
-│   │   │   ├── dto/                # Data transfer objects
-│   │   │   ├── util/               # Utility classes
-│   │   │   └── MentalHealthApplication.java
-│   │   └── resources/
-│   │       ├── templates/          # Thymeleaf templates
-│   │       ├── static/css/         # Stylesheets
-│   │       └── application.properties
-├── .gitignore
-├── pom.xml
-├── MYSQL_SETUP.md
-├── setup_database.sql
-└── README.md
-```
+If you want I will:
+- Implement BCrypt & JWT auth + API docs on a follow-up PR
+- Add appointment endpoints and minimal booking UI
+- Add linters and test scaffolding
 
-## 🛠️ Setup Instructions
-
-### Prerequisites
-- Java 17 or higher
-- Maven 3.6+
-- MySQL 8.0+
-- Git
-
-### Database Setup
-1. Install MySQL and create database:
-```sql
-CREATE DATABASE therapereflect_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-2. Run the setup script:
-```bash
-mysql -u root -p < setup_database.sql
-```
-
-### Application Setup
-1. Clone the repository:
-```bash
-git clone https://github.com/AnkithAmane/TheraReflect.git
-cd TheraReflect
-```
-
-2. Update database configuration in `src/main/resources/application.properties`:
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/therapereflect_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-spring.datasource.username=root
-spring.datasource.password=your_mysql_password
-```
-
-3. Run the application:
-```bash
-mvn spring-boot:run
-```
-
-4. Access the application at: `http://localhost:8081`
-
-## 🎯 Usage
-
-### For Patients:
-1. Visit the application homepage
-2. Click "Sign Up" and select "Patient"
-3. Fill in your details (name, email, password)
-4. Login with your credentials
-5. Access your personalized patient dashboard
-
-### For Therapists:
-1. Visit the application homepage
-2. Click "Sign Up" and select "Therapist"
-3. Fill in your details including specialty and availability
-4. Login with your credentials
-5. Access your professional therapist dashboard
-
-## 🗃️ Database Schema
-
-### Tables:
-- **patient**: Patient user information
-- **therapist**: Therapist user information and professional details
-- **journal**: Patient journal entries (for future features)
-- **request**: Therapist-patient connection requests (for future features)
-
-## 🔐 Security Features
-
-- Password hashing using SHA-256 with random salt
-- Email uniqueness validation
-- Input validation and sanitization
-- Session-based authentication
-- SQL injection prevention through JPA
-
-## 🚀 Future Enhancements
-
-- [ ] Journal writing functionality for patients
-- [ ] Appointment scheduling system
-- [ ] Real-time messaging between patients and therapists
-- [ ] AI-powered mental health insights
-- [ ] Payment integration
-- [ ] Mobile app development
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/YourFeature`)
-3. Commit your changes (`git commit -m 'Add some feature'`)
-4. Push to the branch (`git push origin feature/YourFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 👨‍💻 Author
-
-
-
-## 📧 Contact
-
-For any queries or support, please reach out through GitHub issues or contact the maintainer.
-
----
-
-⭐ Star this repository if you find it helpful!

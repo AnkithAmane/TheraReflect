@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info:
+  title: TheraReflect API
+  version: 0.1.0
+  description: OpenAPI spec stub for TheraReflect
+servers:
+  - url: http://localhost:8081
+paths:
+  /api/auth/login:
+    post:
+      summary: Login user
+      requestBody:
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/patients:
+    get:
+      summary: List patients (admin)
+      responses:
+        '200':
+          description: OK
