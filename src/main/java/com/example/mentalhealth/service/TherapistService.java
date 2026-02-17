@@ -27,6 +27,15 @@ public class TherapistService {
         return therapistRepository.findAll();
     }
 
+    public Therapist findById(Long id) {
+        // This looks in the repository and returns null if the ID doesn't exist
+        return therapistRepository.findById(id).orElse(null);
+    }
+
+    public List<Therapist> findAll() {
+        return therapistRepository.findAll(); // This calls the built-in JPA method
+    }
+
     public Optional<Therapist> findByEmail(String email) {
         return therapistRepository.findByEmail(email);
     }

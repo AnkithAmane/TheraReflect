@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>TheraReflect - Daily Journal</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 50px; }
+        .journal-container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        h2 { color: #2c3e50; margin-bottom: 20px; }
+        textarea { width: 100%; height: 200px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; resize: vertical; box-sizing: border-box; }
+        button { background-color: #4CAF50; color: white; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; margin-top: 15px; width: 100%; }
+        button:hover { background-color: #45a049; }
+        .nav-link { display: block; margin-top: 15px; text-align: center; color: #3498db; text-decoration: none; font-size: 14px; }
+        #message { margin-top: 15px; color: #2ecc71; font-weight: bold; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="journal-container">
+    <h2>How are you feeling today?</h2>
+    <textarea id="journalContent" placeholder="Write your thoughts here... AI will analyze this for your therapist."></textarea>
+    <button onclick="submitJournal()">Save Journal Entry</button>
+    <p id="message"></p>
+    <a href="/patient/dashboard" class="nav-link">← Back to Dashboard</a>
+</div>
+
+<script>
+    async function submitJournal() {
+        const content = document.getElementById('journalContent').value;
+        const messageElement = document.getElementById('message');
+
+        if (!content) {
+            alert("Please write something before saving!");
+            return;
+        }
+
+        // We only send the content. The Java Backend handles the Patient ID via the Session
+        const data = {
+            content: content
+        };
+
+        try {
+            const response = await fetch('/journal/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                messageElement.innerText = "Entry saved successfully to history!";
+                document.getElementById('journalContent').value = '';
+                // Optional: Redirect to history after 2 seconds
+                setTimeout(() => { window.location.href = "/journal/history"; }, 2000);
+            } else {
+                messageElement.innerText = "Error: Make sure you are logged in!";
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            messageElement.innerText = "Connection error. Is the server running?";
+        }
+    }
+</script>
+</body>
+</html>
