@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -34,6 +35,19 @@ public class Therapist {
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
 
+    // --- NEW CONTACT FIELDS ---
+
+    @NotBlank(message = "Phone number is required")
+    @Pattern(regexp = "^\\+?[0-9. ()-]{7,25}$", message = "Please provide a valid phone number")
+    @Column(name = "phone_number")
+    private String phoneNumber;
+
+    @NotBlank(message = "Clinic/Office address is required")
+    @Column(name = "clinic_address", columnDefinition = "TEXT")
+    private String clinicAddress;
+
+    // --------------------------
+
     @Column(columnDefinition = "TEXT")
     private String specialty;
 
@@ -55,5 +69,5 @@ public class Therapist {
     private String specialties; // JSON array of specialty IDs
 
     @Column(name = "therapy_approaches", columnDefinition = "TEXT")
-    private String therapyApproaches; // JSON array of therapy approaches (CBT, DBT, etc.)
+    private String therapyApproaches; // JSON array of therapy approaches
 }

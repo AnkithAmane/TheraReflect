@@ -33,14 +33,13 @@ public class TherapistRecommendationService {
 
     /**
      * Generate therapist recommendations for a patient based on their journal
-     * entries This is a mock implementation - will be replaced with actual AI
-     * logic
+     * entries. Updated to use 'createdAt' to match the repository.
      */
     public List<TherapistRecommendation> generateRecommendations(Patient patient) {
         List<TherapistRecommendation> recommendations = new ArrayList<>();
 
-        // Get patient's recent journals for analysis
-        List<Journal> recentJournals = journalRepository.findByPatientOrderByCreatedDateDesc(patient)
+        // FIX: Changed findByPatientOrderByCreatedDateDesc to findByPatientOrderByCreatedAtDesc
+        List<Journal> recentJournals = journalRepository.findByPatientOrderByCreatedAtDesc(patient)
                 .stream().limit(10).toList();
 
         // Mock analysis of detected issues
@@ -49,10 +48,10 @@ public class TherapistRecommendationService {
         // Get all available therapists
         List<Therapist> availableTherapists = therapistRepository.findByIsAvailable(true);
 
-        // Score each therapist based on specialty match (mock implementation)
+        // Score each therapist based on specialty match
         for (Therapist therapist : availableTherapists) {
             double score = calculateMatchScore(patientIssues, therapist);
-            if (score > 0.3) { // Only recommend if reasonable match
+            if (score > 0.3) {
                 TherapistRecommendation recommendation = new TherapistRecommendation();
                 recommendation.setPatient(patient);
                 recommendation.setTherapist(therapist);
@@ -60,7 +59,8 @@ public class TherapistRecommendationService {
                 recommendation.setMatchingSpecialties(String.join(",", patientIssues));
                 recommendation.setAiReasoning(generateMockReasoning(patientIssues, therapist, score));
 
-                recommendations.add(recommendationRepository.save(recommendation));
+                recommendationRepository.save(recommendation);
+                recommendations.add(recommendation);
             }
         }
 
@@ -75,7 +75,7 @@ public class TherapistRecommendationService {
     }
 
     /**
-     * Create a patient-therapist match when patient selects a therapist
+     * Create a patient-therapist match
      */
     public PatientTherapistMatch createMatch(Patient patient, Therapist therapist) {
         PatientTherapistMatch match = new PatientTherapistMatch();
@@ -88,10 +88,11 @@ public class TherapistRecommendationService {
     }
 
     /**
-     * Generate patient summary for therapist (mock implementation)
+     * Generate patient summary for therapist.
      */
     public String generatePatientSummary(Patient patient) {
-        List<Journal> journals = journalRepository.findByPatientOrderByCreatedDateDesc(patient)
+        // FIX: Changed findByPatientOrderByCreatedDateDesc to findByPatientOrderByCreatedAtDesc
+        List<Journal> journals = journalRepository.findByPatientOrderByCreatedAtDesc(patient)
                 .stream().limit(20).toList();
 
         if (journals.isEmpty()) {
@@ -114,74 +115,43 @@ public class TherapistRecommendationService {
         return summary.toString();
     }
 
-    /**
-     * Mock method to extract issues from journals
-     */
     private List<String> extractIssuesFromJournals(List<Journal> journals) {
         List<String> issues = new ArrayList<>();
-
         for (Journal journal : journals) {
             String content = (journal.getContent() != null) ? journal.getContent().toLowerCase() : "";
-
             if (content.contains("anxiety") || content.contains("anxious") || content.contains("worry")) {
-                if (!issues.contains("Anxiety")) {
-                    issues.add("Anxiety");
-                }
+                if (!issues.contains("Anxiety")) issues.add("Anxiety");
             }
             if (content.contains("depression") || content.contains("depressed") || content.contains("sad")) {
-                if (!issues.contains("Depression")) {
-                    issues.add("Depression");
-                }
+                if (!issues.contains("Depression")) issues.add("Depression");
             }
             if (content.contains("stress") || content.contains("stressed")) {
-                if (!issues.contains("Stress")) {
-                    issues.add("Stress");
-                }
+                if (!issues.contains("Stress")) issues.add("Stress");
             }
         }
-
         return issues;
     }
 
-    /**
-     * Mock method to calculate match score between patient issues and therapist
-     */
     private double calculateMatchScore(List<String> patientIssues, Therapist therapist) {
-        if (patientIssues.isEmpty()) {
-            return 0.5; // Base score for no specific issues
-        }
-        String therapistSpecialty = (therapist.getSpecialty() != null)
-                ? therapist.getSpecialty().toLowerCase() : "";
-
-        double score = 0.3; // Base score
-
+        if (patientIssues.isEmpty()) return 0.5;
+        String therapistSpecialty = (therapist.getSpecialty() != null) ? therapist.getSpecialty().toLowerCase() : "";
+        double score = 0.3;
         for (String issue : patientIssues) {
-            if (therapistSpecialty.contains(issue.toLowerCase())) {
-                score += 0.3; // Add points for specialty match
-            }
+            if (therapistSpecialty.contains(issue.toLowerCase())) score += 0.3;
         }
-
-        return Math.min(score, 1.0); // Cap at 1.0
+        return Math.min(score, 1.0);
     }
 
-    /**
-     * Generate mock reasoning for recommendation
-     */
     private String generateMockReasoning(List<String> issues, Therapist therapist, double score) {
         StringBuilder reasoning = new StringBuilder();
         reasoning.append("Recommended based on: ");
-
         if (!issues.isEmpty()) {
             reasoning.append("Patient's identified concerns (")
                     .append(String.join(", ", issues))
                     .append(") align with therapist's specialty in ")
                     .append(therapist.getSpecialty()).append(". ");
         }
-
-        reasoning.append("Match confidence: ")
-                .append(Math.round(score * 100))
-                .append("%");
-
+        reasoning.append("Match confidence: ").append(Math.round(score * 100)).append("%");
         return reasoning.toString();
     }
 }
