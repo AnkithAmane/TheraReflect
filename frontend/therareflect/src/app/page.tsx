@@ -53,7 +53,7 @@ export default function Home() {
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
                 <UserIcon className="text-blue-500" />
-                <span>I'm Seeking Guidance</span>
+                <span>I&apos;m Seeking Guidance</span>
               </CardTitle>
               <CardDescription>
                 Start your journey towards mental wellness. Connect with professionals in a safe space.
@@ -81,7 +81,7 @@ export default function Home() {
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
                 <TherapistIcon className="text-teal-500" />
-                <span>I'm a Therapist</span>
+                <span>I&apos;m a Therapist</span>
               </CardTitle>
               <CardDescription>
                 Manage your clients, schedule, and resources all in one place. Join our community of professionals.

@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link'; // Use Next.js Link for client-side navigation
-import { cn } from "@/lib/utils";
+// import { cn } from "@/lib/utils";
 
 // A simple SVG logo component
 const TheraReflectLogo = () => (
