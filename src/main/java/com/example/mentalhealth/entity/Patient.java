@@ -33,4 +33,15 @@ public class Patient {
     @NotBlank(message = "Password is required")
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
+
+    // --- 2FA FIELDS ---
+    @Column(name = "two_fa_enabled")
+    private Boolean twoFaEnabled = false;
+
+    @Column(name = "two_fa_code")
+    private String twoFaCode;
+
+    @Column(name = "two_fa_code_expiry")
+    private java.time.LocalDateTime twoFaCodeExpiry;
+    // ------------------
 }

@@ -33,3 +33,18 @@ CREATE TABLE IF NOT EXISTS appointment (
   FOREIGN KEY (patient_id) REFERENCES patient(id),
   FOREIGN KEY (therapist_id) REFERENCES therapist(id)
 );
+
+-- ================================================
+-- V2: 2-Factor Authentication columns
+-- (Appended to V1 for single-file projects;
+--  split into V2__add_2fa.sql for Flyway projects)
+-- ================================================
+ALTER TABLE patient
+    ADD COLUMN IF NOT EXISTS two_fa_enabled   TINYINT(1)   NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS two_fa_code      VARCHAR(10)  NULL,
+    ADD COLUMN IF NOT EXISTS two_fa_code_expiry DATETIME   NULL;
+
+ALTER TABLE therapist
+    ADD COLUMN IF NOT EXISTS two_fa_enabled   TINYINT(1)   NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS two_fa_code      VARCHAR(10)  NULL,
+    ADD COLUMN IF NOT EXISTS two_fa_code_expiry DATETIME   NULL;

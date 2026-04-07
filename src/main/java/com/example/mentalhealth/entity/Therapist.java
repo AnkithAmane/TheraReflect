@@ -70,4 +70,15 @@ public class Therapist {
 
     @Column(name = "therapy_approaches", columnDefinition = "TEXT")
     private String therapyApproaches; // JSON array of therapy approaches
+
+    // --- 2FA FIELDS ---
+    @Column(name = "two_fa_enabled")
+    private Boolean twoFaEnabled = false;
+
+    @Column(name = "two_fa_code")
+    private String twoFaCode;
+
+    @Column(name = "two_fa_code_expiry")
+    private java.time.LocalDateTime twoFaCodeExpiry;
+    // ------------------
 }
