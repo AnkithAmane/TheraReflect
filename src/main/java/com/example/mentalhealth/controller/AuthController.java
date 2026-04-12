@@ -95,7 +95,6 @@ public class AuthController {
                 session.setAttribute("pending2faUserId",   patient.getId());
                 session.setAttribute("pending2faUserType", "patient");
                 redirectAttributes.addFlashAttribute("otpSent", true);
-                redirectAttributes.addFlashAttribute("devOtp",  otp);
                 return "redirect:/verify-2fa";
             }
         } else if ("therapist".equals(userType)) {
@@ -105,7 +104,6 @@ public class AuthController {
                 session.setAttribute("pending2faUserId",   therapist.getId());
                 session.setAttribute("pending2faUserType", "therapist");
                 redirectAttributes.addFlashAttribute("otpSent", true);
-                redirectAttributes.addFlashAttribute("devOtp",  otp);
                 return "redirect:/verify-2fa";
             }
         }

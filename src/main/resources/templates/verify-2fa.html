@@ -33,13 +33,9 @@
 
     <!-- Error alert -->
     <div th:if="${error}" class="alert alert-danger mt-3 py-2 text-center small" th:text="${error}"></div>
-    <div th:if="${otpSent}" class="alert alert-success mt-3 py-2 text-center small">Code sent successfully!</div>
-
-    <!-- DEV MODE: show OTP on screen (remove in production) -->
-    <div th:if="${devOtp}" class="dev-banner">
-        <i class="bi bi-bug me-1"></i> <strong>Dev Mode OTP:</strong>
-        <span th:text="${devOtp}" class="ms-1 font-monospace fw-bold" style="letter-spacing:3px;"></span>
-        <br><small class="text-muted">Remove <code>devOtp</code> from controller in production.</small>
+    <!-- OTP sent confirmation -->
+    <div th:if="${otpSent}" class="alert alert-success mt-3 py-2 text-center small" style="border-radius:10px;">
+        <i class="bi bi-envelope-check me-1"></i> A verification code has been sent to your registered email.
     </div>
 
     <form th:action="@{/verify-2fa}" method="post" id="otpForm" autocomplete="off">
