@@ -130,7 +130,8 @@ public class AuthController {
             if (patient != null && twoFactorAuthService.verifyPatientCode(patient, otp)) {
                 session.removeAttribute("pending2faUserId");
                 session.removeAttribute("pending2faUserType");
-                session.setAttribute("user",     patient);
+                // Store only the ID, not the full entity (avoids stale session + memory leak)
+                session.setAttribute("userId",   patient.getId());
                 session.setAttribute("userType", "patient");
                 return "redirect:/patient/dashboard";
             }
@@ -139,7 +140,8 @@ public class AuthController {
             if (therapist != null && twoFactorAuthService.verifyTherapistCode(therapist, otp)) {
                 session.removeAttribute("pending2faUserId");
                 session.removeAttribute("pending2faUserType");
-                session.setAttribute("user",     therapist);
+                // Store only the ID, not the full entity (avoids stale session + memory leak)
+                session.setAttribute("userId",   therapist.getId());
                 session.setAttribute("userType", "therapist");
                 return "redirect:/therapist/dashboard";
             }
@@ -175,11 +177,11 @@ public class AuthController {
 
     @GetMapping("/patient/dashboard")
     public String patientDashboard(HttpSession session, Model model) {
-        if (session.getAttribute("user") == null || !"patient".equals(session.getAttribute("userType")))
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null || !"patient".equals(session.getAttribute("userType")))
             return "redirect:/login";
-        Patient patient = (Patient) session.getAttribute("user");
-        patient = patientService.findById(patient.getId());
-        session.setAttribute("user", patient);
+        Patient patient = patientService.findById(userId);
+        if (patient == null) return "redirect:/login";
         Therapist activeTherapist = patientService.getConnectedTherapist(patient);
         model.addAttribute("connectedTherapist", activeTherapist);
         model.addAttribute("patient", patient);
@@ -188,9 +190,11 @@ public class AuthController {
 
     @GetMapping("/therapist/dashboard")
     public String therapistDashboard(HttpSession session, Model model) {
-        if (session.getAttribute("user") == null || !"therapist".equals(session.getAttribute("userType")))
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null || !"therapist".equals(session.getAttribute("userType")))
             return "redirect:/login";
-        Therapist therapist = (Therapist) session.getAttribute("user");
+        Therapist therapist = therapistService.findById(userId);
+        if (therapist == null) return "redirect:/login";
         List<PatientTherapistMatch> pendingRequests = matchRepository.findByTherapistAndStatus(
                 therapist, PatientTherapistMatch.MatchStatus.PENDING);
         model.addAttribute("therapist", therapist);
@@ -211,9 +215,11 @@ public class AuthController {
 
     @GetMapping("/therapist/my-patients")
     public String myPatients(HttpSession session, Model model) {
-        if (session.getAttribute("user") == null || !"therapist".equals(session.getAttribute("userType")))
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null || !"therapist".equals(session.getAttribute("userType")))
             return "redirect:/login";
-        Therapist therapist = (Therapist) session.getAttribute("user");
+        Therapist therapist = therapistService.findById(userId);
+        if (therapist == null) return "redirect:/login";
         List<PatientTherapistMatch> activeMatches = matchRepository.findByTherapistAndStatus(
                 therapist, PatientTherapistMatch.MatchStatus.ACCEPTED);
         model.addAttribute("matches",   activeMatches);
@@ -224,7 +230,8 @@ public class AuthController {
     @GetMapping("/therapist/view-journals/{patientId}")
     public String viewPatientJournals(@PathVariable("patientId") Long patientId,
                                       HttpSession session, Model model) {
-        Therapist therapist = (Therapist) session.getAttribute("user");
+        Long userId = (Long) session.getAttribute("userId");
+        Therapist therapist = therapistService.findById(userId != null ? userId : -1L);
         if (therapist == null || !"therapist".equals(session.getAttribute("userType")))
             return "redirect:/login";
         Patient patient = patientService.findById(patientId);

@@ -48,6 +48,9 @@ public class TherapistRecommendationService {
         // Get all available therapists
         List<Therapist> availableTherapists = therapistRepository.findByIsAvailable(true);
 
+        // Clear stale recommendations first — prevents unbounded DB growth
+        recommendationRepository.deleteByPatient(patient);
+
         // Score each therapist based on specialty match
         for (Therapist therapist : availableTherapists) {
             double score = calculateMatchScore(patientIssues, therapist);

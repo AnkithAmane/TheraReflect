@@ -16,4 +16,7 @@ public interface TherapistRecommendationRepository extends JpaRepository<Therapi
 
     @Query("SELECT tr FROM TherapistRecommendation tr WHERE tr.patient.id = ?1 ORDER BY tr.recommendationScore DESC")
     List<TherapistRecommendation> findTopRecommendationsForPatient(Long patientId);
+
+    // Used to clear stale recommendations before regenerating — prevents unbounded growth
+    void deleteByPatient(Patient patient);
 }
