@@ -1,101 +1,231 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login – TheraReflect</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="/css/style.css" rel="stylesheet">
-    <style>
-        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
-        .login-wrapper { display: flex; max-width: 900px; width: 100%; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.3); }
-        .login-left { background: linear-gradient(160deg, #4f46e5 0%, #7c3aed 100%); padding: 3rem; color: white; flex: 1; display: flex; flex-direction: column; justify-content: center; }
-        .login-left h2 { font-weight: 800; font-size: 2rem; margin-bottom: 0.5rem; }
-        .login-left p { opacity: 0.85; font-size: 0.95rem; }
-        .feature-pill { background: rgba(255,255,255,0.15); border-radius: 30px; padding: 0.5rem 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; margin-bottom: 0.6rem; }
-        .login-right { background: white; padding: 3rem; flex: 1.1; }
-        .login-right h3 { font-weight: 700; color: #1e1b4b; margin-bottom: 0.25rem; }
-        .login-right .subtitle { color: #6c757d; font-size: 0.9rem; margin-bottom: 2rem; }
-        .user-type-toggle { display: flex; background: #f3f4f6; border-radius: 12px; padding: 4px; margin-bottom: 1.5rem; }
-        .user-type-toggle label { flex: 1; text-align: center; padding: 0.6rem; border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 500; color: #6b7280; transition: all 0.2s; }
-        .user-type-toggle input:checked + label { background: white; color: #4f46e5; box-shadow: 0 2px 8px rgba(0,0,0,0.12); font-weight: 600; }
-        .user-type-toggle input { display: none; }
-        .form-control { border-radius: 10px; border: 1.5px solid #e5e7eb; padding: 0.75rem 1rem; font-size: 0.95rem; }
-        .form-control:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.15); }
-        .input-icon { position: relative; }
-        .input-icon i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9ca3af; }
-        .input-icon input { padding-left: 2.5rem; }
-        .btn-login { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; padding: 0.85rem; font-size: 1rem; font-weight: 600; border-radius: 12px; width: 100%; transition: opacity 0.2s; }
-        .btn-login:hover { opacity: 0.9; color: white; }
-        .two-fa-badge { background: #ecfdf5; color: #059669; border: 1px solid #d1fae5; border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 1.25rem; }
-        @media(max-width: 650px) { .login-left { display: none; } .login-wrapper { max-width: 420px; } }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login – TheraReflect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link href="/css/style.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .login-wrapper {
+      display: flex;
+      max-width: 860px;
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.32);
+    }
+    /* ── Left brand panel ── */
+    .login-left {
+      background: linear-gradient(160deg, #3730a3 0%, #5b21b6 100%);
+      padding: 2.75rem 2.5rem;
+      color: white;
+      flex: 0 0 340px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .login-left h2 { font-weight: 800; font-size: 1.75rem; margin-bottom: 0.4rem; }
+    .login-left p  { opacity: 0.82; font-size: 0.9rem; line-height: 1.6; }
+    .feature-pill {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 30px;
+      padding: 0.45rem 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      margin-bottom: 0.5rem;
+      width: fit-content;
+    }
+    /* ── Right form panel ── */
+    .login-right {
+      background: white;
+      padding: 2.75rem 2.5rem;
+      flex: 1;
+    }
+    .login-right h3 { font-weight: 700; color: #1e1b4b; font-size: 1.5rem; margin-bottom: 0.2rem; }
+    .login-subtitle  { color: #6b7280; font-size: 0.88rem; margin-bottom: 1.75rem; }
+    /* Role toggle */
+    .role-toggle {
+      display: flex;
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 1.4rem;
+      gap: 4px;
+    }
+    .role-toggle input[type="radio"] { display: none; }
+    .role-toggle label {
+      flex: 1;
+      text-align: center;
+      padding: 0.55rem 0.5rem;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #6b7280;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      margin: 0;
+    }
+    .role-toggle input[type="radio"]:checked + label {
+      background: white;
+      color: #4f46e5;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.11);
+      font-weight: 600;
+    }
+    /* Field with icon — uses wrapper class, no absolute positioning conflicts */
+    .field-wrap { position: relative; }
+    .field-wrap .f-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      font-size: 0.92rem;
+      pointer-events: none;
+    }
+    .field-wrap input.form-control {
+      padding: 0.68rem 0.9rem 0.68rem 2.35rem !important; /* explicit left padding for icon */
+    }
+    /* Login button */
+    .btn-login {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      border: none;
+      color: white;
+      padding: 0.82rem 1.2rem;
+      font-size: 0.97rem;
+      font-weight: 600;
+      border-radius: 11px;
+      width: 100%;
+      transition: opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .btn-login:hover { opacity: 0.9; color: white; }
+    /* 2FA notice */
+    .twofa-badge {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 9px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      color: #166534;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 1.25rem;
+    }
+    @media(max-width: 640px) {
+      .login-left { display: none; }
+      .login-wrapper { max-width: 420px; border-radius: 18px; }
+    }
+  </style>
 </head>
 <body>
 <div class="login-wrapper">
-    <!-- Left brand panel -->
-    <div class="login-left">
-        <div class="mb-3">
-            <i class="bi bi-heart-pulse-fill" style="font-size:2.5rem;"></i>
-        </div>
-        <h2>TheraReflect</h2>
-        <p class="mb-4">Your secure mental wellness platform — connecting patients and therapists with AI-powered insight.</p>
-        <div>
-            <div class="feature-pill"><i class="bi bi-shield-check"></i> 2-Factor Authentication</div><br>
-            <div class="feature-pill"><i class="bi bi-journal-richtext"></i> AI Journal Analysis</div><br>
-            <div class="feature-pill"><i class="bi bi-people-fill"></i> Patient–Therapist Matching</div>
-        </div>
+
+  <!-- Left brand panel -->
+  <div class="login-left">
+    <div style="width:54px;height:54px;background:rgba(255,255,255,0.15);border-radius:15px;
+                display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;">
+      <i class="bi bi-heart-pulse-fill" style="font-size:1.6rem;color:white;"></i>
+    </div>
+    <h2>TheraReflect</h2>
+    <p class="mb-4">Your secure mental wellness platform — connecting patients and therapists with AI-powered insight.</p>
+    <div class="d-flex flex-column gap-1">
+      <div class="feature-pill"><i class="bi bi-shield-check"></i>2-Factor Authentication</div>
+      <div class="feature-pill"><i class="bi bi-stars"></i>AI Journal Analysis</div>
+      <div class="feature-pill"><i class="bi bi-people-fill"></i>Therapist Matching</div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="login-right">
+    <h3>Welcome back</h3>
+    <p class="login-subtitle">Sign in to your account to continue</p>
+
+    <!-- Alerts -->
+    <div th:if="${error}"   class="alert alert-danger  py-2 small mb-3" th:text="${error}"></div>
+    <div th:if="${success}" class="alert alert-success py-2 small mb-3" th:text="${success}"></div>
+
+    <!-- 2FA notice -->
+    <div class="twofa-badge">
+      <i class="bi bi-shield-lock-fill"></i>
+      <span>Logins are protected with Two-Factor Authentication via email</span>
     </div>
 
-    <!-- Right form panel -->
-    <div class="login-right">
-        <h3>Welcome back</h3>
-        <p class="subtitle">Sign in to your account to continue</p>
+    <form th:action="@{/login}" th:object="${loginRequest}" method="post">
 
-        <div th:if="${error}" class="alert alert-danger py-2 small" th:text="${error}"></div>
-        <div th:if="${success}" class="alert alert-success py-2 small" th:text="${success}"></div>
+      <!-- Role selector — use name/value only, NOT th:field (avoids Thymeleaf id conflict) -->
+      <div class="role-toggle">
+        <input type="radio" name="userType" id="rolePatient"    value="patient"    checked>
+        <label for="rolePatient">
+          <i class="bi bi-person-heart"></i>Patient
+        </label>
+        <input type="radio" name="userType" id="roleTherapist"  value="therapist">
+        <label for="roleTherapist">
+          <i class="bi bi-person-badge"></i>Therapist
+        </label>
+      </div>
 
-        <!-- 2FA notice -->
-        <div class="two-fa-badge">
-            <i class="bi bi-lock-fill"></i>
-            <span>This account is protected with Two-Factor Authentication</span>
+      <!-- Email -->
+      <div class="mb-3">
+        <label class="form-label" for="loginEmail">Email Address</label>
+        <div class="field-wrap">
+          <i class="bi bi-envelope f-icon"></i>
+          <input type="email"
+                 class="form-control"
+                 id="loginEmail"
+                 name="email"
+                 th:value="*{email}"
+                 placeholder="you@example.com"
+                 autocomplete="email"
+                 required>
         </div>
+      </div>
 
-        <form th:action="@{/login}" th:object="${loginRequest}" method="post">
-            <!-- User type toggle -->
-            <div class="user-type-toggle mb-3">
-                <input type="radio" name="userType" id="typePatient" value="patient" th:field="*{userType}" checked>
-                <label for="typePatient"><i class="bi bi-person-heart me-1"></i>Patient</label>
-                <input type="radio" name="userType" id="typeTherapist" value="therapist" th:field="*{userType}">
-                <label for="typeTherapist"><i class="bi bi-person-badge me-1"></i>Therapist</label>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label fw-semibold small">Email Address</label>
-                <div class="input-icon">
-                    <i class="bi bi-envelope"></i>
-                    <input type="email" class="form-control" th:field="*{email}" placeholder="you@example.com" required>
-                </div>
-            </div>
-
-            <div class="mb-4">
-                <label class="form-label fw-semibold small">Password</label>
-                <div class="input-icon">
-                    <i class="bi bi-key"></i>
-                    <input type="password" class="form-control" id="password" th:field="*{password}" placeholder="••••••••" required>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-login">
-                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In &amp; Send Code
-            </button>
-        </form>
-
-        <div class="text-center mt-4">
-            <small class="text-muted">Don't have an account? <a href="/signup" style="color:#667eea; font-weight:600;">Sign up here</a></small>
+      <!-- Password -->
+      <div class="mb-4">
+        <label class="form-label" for="loginPassword">Password</label>
+        <div class="field-wrap">
+          <i class="bi bi-key f-icon"></i>
+          <input type="password"
+                 class="form-control"
+                 id="loginPassword"
+                 name="password"
+                 placeholder="••••••••"
+                 autocomplete="current-password"
+                 required>
         </div>
-    </div>
+      </div>
+
+      <button type="submit" class="btn-login">
+        <i class="bi bi-box-arrow-in-right"></i>Sign In &amp; Send Verification Code
+      </button>
+    </form>
+
+    <p class="text-center mt-4 mb-0" style="font-size:0.87rem; color:#6b7280;">
+      Don't have an account?
+      <a href="/signup" style="color:#4f46e5; font-weight:600; text-decoration:none;">Sign up here</a>
+    </p>
+  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

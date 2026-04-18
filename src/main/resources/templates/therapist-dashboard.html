@@ -13,11 +13,13 @@
 <nav class="navbar navbar-expand-lg navbar-dark">
   <div class="container-fluid px-4">
     <a class="navbar-brand" href="/"><i class="bi bi-heart-pulse-fill"></i>TheraReflect</a>
-    <div class="navbar-nav ms-auto align-items-center">
-      <span class="navbar-text me-3 small">
-        Welcome, <strong th:text="${therapist.name}">Dr. Name</strong>
-      </span>
-      <a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+    <div class="navbar-nav ms-auto align-items-center gap-1">
+      <a class="nav-link" href="/therapist/my-patients"><i class="bi bi-people"></i>Patients</a>
+      <a class="nav-link" href="/therapist/appointments"><i class="bi bi-calendar-check"></i>Schedule</a>
+      <a class="nav-link" href="/therapist/book-appointment"><i class="bi bi-calendar-plus"></i>Book</a>
+      <div class="nav-divider d-none d-md-block"></div>
+      <span class="navbar-text d-none d-md-inline small">Dr. <strong th:text="${therapist.name}">Name</strong></span>
+      <a class="nav-link" style="color:rgba(255,190,190,0.92) !important;" href="/logout"><i class="bi bi-box-arrow-right"></i>Logout</a>
     </div>
   </div>
 </nav>
