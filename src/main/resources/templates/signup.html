@@ -1,160 +1,148 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - TheraReflect</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="/css/style.css" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up – TheraReflect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link href="/css/style.css" rel="stylesheet">
+  <style>
+    body { background: linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%); min-height:100vh; display:flex; flex-direction:column; }
+    .signup-card { background:white; border-radius:20px; box-shadow:0 25px 60px rgba(0,0,0,0.25); max-width:600px; width:100%; margin:2rem auto; }
+    .type-toggle { display:flex; background:#f3f4f6; border-radius:12px; padding:4px; margin-bottom:1.5rem; }
+    .type-toggle label { flex:1; text-align:center; padding:0.6rem; border-radius:10px; cursor:pointer; font-size:0.9rem; font-weight:500; color:#6b7280; transition:all 0.2s; }
+    .type-toggle input:checked + label { background:white; color:#4f46e5; box-shadow:0 2px 8px rgba(0,0,0,0.12); font-weight:600; }
+    .type-toggle input { display:none; }
+    #therapistForm { display:none; }
+  </style>
 </head>
-
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-        <a class="navbar-brand" href="/">TheraReflect</a>
-        <div class="navbar-nav ms-auto">
-            <a class="nav-link" href="/login">Login</a>
-            <a class="nav-link" href="/">Home</a>
-        </div>
+
+<nav class="navbar navbar-dark" style="background:rgba(0,0,0,0.15) !important;">
+  <div class="container">
+    <a class="navbar-brand" href="/"><i class="bi bi-heart-pulse-fill"></i>TheraReflect</a>
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" href="/login">Login</a>
+      <a class="nav-link" href="/">Home</a>
     </div>
+  </div>
 </nav>
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8 col-xl-6">
-            <div class="card shadow">
-                <div class="card-header text-center">
-                    <h3><i class="bi bi-person-plus me-2"></i>Join TheraReflect</h3>
-                </div>
-                <div class="card-body p-4">
-                    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-                    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+<div class="container px-3">
+  <div class="signup-card p-4 p-md-5">
 
-                    <div class="text-center mb-4">
-                        <div class="btn-group" role="group" aria-label="User type selection">
-                            <input type="radio" class="btn-check" name="userType" id="patientType"
-                                   autocomplete="off" checked>
-                            <label class="btn btn-outline-primary" for="patientType">Patient</label>
-
-                            <input type="radio" class="btn-check" name="userType" id="therapistType"
-                                   autocomplete="off">
-                            <label class="btn btn-outline-success" for="therapistType">Therapist</label>
-                        </div>
-                    </div>
-
-                    <div id="patientForm" class="signup-form">
-                        <form th:action="@{/signup/patient}" th:object="${patient}" method="post">
-                            <div class="mb-3">
-                                <label for="patientName" class="form-label">Full Name</label>
-                                <input type="text" class="form-control" id="patientName" th:field="*{name}"
-                                       required>
-                                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
-                                     th:errors="*{name}"></div>
-                            </div>
-                            <div class="mb-3">
-                                <label for="patientEmail" class="form-label">Gmail Address</label>
-                                <input type="email" class="form-control" id="patientEmail" th:field="*{email}"
-                                       placeholder="example@gmail.com" required>
-                                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
-                                     th:errors="*{email}"></div>
-                            </div>
-                            <div class="mb-3">
-                                <label for="patientPassword" class="form-label">Password</label>
-                                <input type="password" class="form-control" id="patientPassword"
-                                       th:field="*{password}" required minlength="6">
-                                <div class="form-text">Password must be at least 6 characters long</div>
-                                <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}"
-                                     th:errors="*{password}"></div>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">Sign Up as Patient</button>
-                        </form>
-                    </div>
-
-                    <div id="therapistForm" class="signup-form" style="display: none;">
-                        <form th:action="@{/signup/therapist}" th:object="${therapist}" method="post">
-                            <div class="mb-3">
-                                <label for="therapistName" class="form-label">Full Name</label>
-                                <input type="text" class="form-control" id="therapistName" th:field="*{name}"
-                                       required>
-                                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
-                                     th:errors="*{name}"></div>
-                            </div>
-                            <div class="mb-3">
-                                <label for="therapistEmail" class="form-label">Gmail Address</label>
-                                <input type="email" class="form-control" id="therapistEmail" th:field="*{email}"
-                                       placeholder="example@gmail.com" required>
-                                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
-                                     th:errors="*{email}"></div>
-                            </div>
-                            <div class="mb-3">
-                                <label for="therapistPassword" class="form-label">Password</label>
-                                <input type="password" class="form-control" id="therapistPassword"
-                                       th:field="*{password}" required minlength="6">
-                                <div class="form-text">Password must be at least 6 characters long</div>
-                                <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}"
-                                     th:errors="*{password}"></div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="phoneNumber" class="form-label">Phone Number (for appointments)</label>
-                                <input type="text" class="form-control" id="phoneNumber" th:field="*{phoneNumber}"
-                                       placeholder="+91 98765 43210" required>
-                                <div class="invalid-feedback" th:if="${#fields.hasErrors('phoneNumber')}"
-                                     th:errors="*{phoneNumber}"></div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="clinicAddress" class="form-label">Clinic / Office Address</label>
-                                <textarea class="form-control" id="clinicAddress" th:field="*{clinicAddress}"
-                                          rows="2" placeholder="Full address for visits..." required></textarea>
-                                <div class="invalid-feedback" th:if="${#fields.hasErrors('clinicAddress')}"
-                                     th:errors="*{clinicAddress}"></div>
-                            </div>
-                            <div class="mb-3">
-                                <label for="therapistSpecialty" class="form-label">Specialty</label>
-                                <input type="text" class="form-control" id="therapistSpecialty"
-                                       th:field="*{specialty}"
-                                       placeholder="e.g., Clinical Psychology, Anxiety, Depression">
-                            </div>
-                            <div class="mb-3">
-                                <label for="therapistAvailability" class="form-label">Availability</label>
-                                <input type="text" class="form-control" id="therapistAvailability"
-                                       th:field="*{availability}" placeholder="e.g., Mon-Fri 9AM-5PM">
-                            </div>
-                            <button type="submit" class="btn btn-success w-100">Sign Up as Therapist</button>
-                        </form>
-                    </div>
-
-                    <div class="text-center mt-3">
-                        <p>Already have an account? <a href="/login">Login here</a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <!-- Logo -->
+    <div class="text-center mb-4">
+      <div style="width:60px; height:60px; background:linear-gradient(135deg,#4f46e5,#7c3aed); border-radius:16px;
+                  display:inline-flex; align-items:center; justify-content:center; margin-bottom:0.75rem;">
+        <i class="bi bi-person-plus-fill text-white" style="font-size:1.5rem;"></i>
+      </div>
+      <h3 class="fw-bold" style="color:#1e1b4b;">Create your account</h3>
+      <p class="text-muted small">Join TheraReflect and begin your wellness journey</p>
     </div>
+
+    <!-- Flash messages -->
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <!-- Role toggle -->
+    <div class="type-toggle">
+      <input type="radio" name="roleSwitch" id="switchPatient" checked>
+      <label for="switchPatient"><i class="bi bi-person-heart me-1"></i>I'm a Patient</label>
+      <input type="radio" name="roleSwitch" id="switchTherapist">
+      <label for="switchTherapist"><i class="bi bi-person-badge me-1"></i>I'm a Therapist</label>
+    </div>
+
+    <!-- Patient form -->
+    <div id="patientForm">
+      <form th:action="@{/signup/patient}" th:object="${patient}" method="post">
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" th:field="*{name}" placeholder="Your full name" required>
+          <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-control" th:field="*{email}" placeholder="you@example.com" required>
+          <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" th:field="*{password}" placeholder="Minimum 6 characters" required minlength="6">
+          <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100" style="padding:0.85rem;">
+          <i class="bi bi-person-check me-2"></i>Create Patient Account
+        </button>
+      </form>
+    </div>
+
+    <!-- Therapist form -->
+    <div id="therapistForm">
+      <form th:action="@{/signup/therapist}" th:object="${therapist}" method="post">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" th:field="*{name}" placeholder="Dr. Full Name" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" th:field="*{email}" placeholder="you@clinic.com" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" th:field="*{password}" placeholder="Min 6 chars" required minlength="6">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone Number</label>
+            <input type="text" class="form-control" th:field="*{phoneNumber}" placeholder="+91 9876543210" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Specialty</label>
+            <input type="text" class="form-control" th:field="*{specialty}" placeholder="e.g. Anxiety, Depression, CBT">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Clinic / Office Address</label>
+            <input type="text" class="form-control" th:field="*{clinicAddress}" placeholder="Full clinic address" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Years of Experience</label>
+            <input type="number" class="form-control" th:field="*{experienceYears}" placeholder="e.g. 5" min="0">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Availability</label>
+            <input type="text" class="form-control" th:field="*{availability}" placeholder="e.g. Mon–Fri 9am–5pm">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Bio <span class="text-muted fw-normal">(optional)</span></label>
+            <textarea class="form-control" th:field="*{bio}" rows="2" placeholder="Brief professional bio"></textarea>
+          </div>
+          <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-primary w-100" style="padding:0.85rem;">
+              <i class="bi bi-person-badge me-2"></i>Create Therapist Account
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="text-center mt-4">
+      <small class="text-muted">Already have an account? <a href="/login" style="color:#4f46e5; font-weight:600;">Sign in here</a></small>
+    </div>
+  </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Toggle between patient and therapist forms
-    document.getElementById('patientType').addEventListener('change', function () {
-        if (this.checked) {
-            document.getElementById('patientForm').style.display = 'block';
-            document.getElementById('therapistForm').style.display = 'none';
-        }
-    });
-
-    document.getElementById('therapistType').addEventListener('change', function () {
-        if (this.checked) {
-            document.getElementById('patientForm').style.display = 'none';
-            document.getElementById('therapistForm').style.display = 'block';
-            // Trigger display updates
-            document.getElementById('therapistForm').style.display = 'block';
-        }
-    });
+  document.getElementById('switchPatient').addEventListener('change', () => {
+    document.getElementById('patientForm').style.display = 'block';
+    document.getElementById('therapistForm').style.display = 'none';
+  });
+  document.getElementById('switchTherapist').addEventListener('change', () => {
+    document.getElementById('patientForm').style.display = 'none';
+    document.getElementById('therapistForm').style.display = 'block';
+  });
 </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-
 </html>

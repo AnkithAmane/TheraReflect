@@ -1,32 +1,97 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Your Journal History</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #f4f7f6; padding: 40px; }
-        .entry-card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .date { color: #888; font-size: 0.9rem; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journal History – TheraReflect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link href="/css/style.css" rel="stylesheet">
 </head>
-<body class="container">
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Your Journal History</h2>
-    <a href="/journal" class="btn btn-primary">New Entry</a>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/"><i class="bi bi-heart-pulse-fill"></i>TheraReflect</a>
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" href="/journal"><i class="bi bi-plus-lg me-1"></i>New Entry</a>
+      <a class="nav-link" href="/patient/dashboard"><i class="bi bi-grid me-1"></i>Dashboard</a>
+      <a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4" style="max-width:780px;">
+
+  <div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+      <h2><i class="bi bi-clock-history me-2 text-primary"></i>Journal History</h2>
+      <p>A record of your reflections and emotional journey.</p>
+    </div>
+    <a href="/journal" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Entry</a>
+  </div>
+
+  <!-- Empty state -->
+  <div th:if="${#lists.isEmpty(entries)}" class="card">
+    <div class="card-body empty-state">
+      <i class="bi bi-journal-x"></i>
+      <p>You haven't written any entries yet.<br>Start your first entry to begin tracking your wellbeing.</p>
+      <a href="/journal" class="btn btn-primary mt-3"><i class="bi bi-pencil me-1"></i>Write Now</a>
+    </div>
+  </div>
+
+  <!-- Entry cards -->
+  <div th:each="entry : ${entries}" class="card mb-3">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <span class="text-muted small">
+        <i class="bi bi-calendar3 me-1"></i>
+        <span th:text="${#temporals.format(entry.createdAt, 'dd MMMM yyyy, HH:mm')}">Date</span>
+      </span>
+      <div class="d-flex align-items-center gap-2">
+        <!-- Mood badge -->
+        <span th:if="${entry.moodScore != null}"
+              class="badge"
+              style="background:#ede9fe; color:#4f46e5;">
+          😊 Mood: <span th:text="${entry.moodScore}">5</span>/9
+        </span>
+        <!-- Sentiment badge -->
+        <span th:if="${entry.sentimentScore != null}"
+              class="badge"
+              th:classappend="${entry.sentimentScore >= 0.3} ? 'bg-success' : (${entry.sentimentScore >= -0.2} ? 'bg-warning text-dark' : 'bg-danger')"
+              th:text="${entry.sentimentScore >= 0.3} ? 'Positive' : (${entry.sentimentScore >= -0.2} ? 'Neutral' : 'Negative')">
+          Neutral
+        </span>
+      </div>
+    </div>
+    <div class="card-body">
+      <!-- Journal text -->
+      <p class="mb-3" style="font-family:Georgia,serif; line-height:1.8; color:#374151;" th:text="${entry.content}">Content</p>
+
+      <!-- AI Analysis -->
+      <div th:if="${entry.aiAnalysis != null and !entry.aiAnalysis.isEmpty()}"
+           style="background:#f5f3ff; border-left:4px solid #7c3aed; border-radius:0 10px 10px 0; padding:0.75rem 1rem; margin-top:0.5rem;">
+        <div class="d-flex align-items-center gap-1 mb-1">
+          <i class="bi bi-stars" style="color:#7c3aed; font-size:0.9rem;"></i>
+          <span style="font-size:0.78rem; font-weight:700; color:#4f46e5; text-transform:uppercase; letter-spacing:0.4px;">AI Summary</span>
+        </div>
+        <p class="mb-0 small" style="color:#374151;" th:text="${entry.aiAnalysis}">Summary</p>
+      </div>
+
+      <!-- Detected issues -->
+      <div th:if="${entry.detectedIssues != null and !entry.detectedIssues.isEmpty()}" class="mt-2">
+        <span class="small text-muted me-1">Detected:</span>
+        <span class="badge" style="background:#ede9fe; color:#4f46e5;" th:text="${entry.detectedIssues}">Issues</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-4 mb-5">
+    <a href="/patient/dashboard" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+  </div>
 </div>
 
-<div th:if="${#lists.isEmpty(entries)}" class="text-center">
-    <p>You haven't written any entries yet.</p>
-</div>
-
-<div th:each="entry : ${entries}" class="entry-card">
-    <div class="date" th:text="${#temporals.format(entry.createdAt, 'dd MMMM yyyy, HH:mm')}">Date</div>
-    <hr>
-    <p th:text="${entry.content}">Journal content goes here...</p>
-</div>
-
-<div class="mt-4">
-    <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
-</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
