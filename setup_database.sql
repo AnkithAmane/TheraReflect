@@ -70,3 +70,15 @@ DESCRIBE patient;
 DESCRIBE therapist;
 DESCRIBE journal;
 DESCRIBE request;
+-- ================================================
+-- 2-Factor Authentication columns (added 2026)
+-- ================================================
+ALTER TABLE patient
+    ADD COLUMN IF NOT EXISTS two_fa_enabled    TINYINT(1)  NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS two_fa_code       VARCHAR(10) NULL,
+    ADD COLUMN IF NOT EXISTS two_fa_code_expiry DATETIME   NULL;
+
+ALTER TABLE therapist
+    ADD COLUMN IF NOT EXISTS two_fa_enabled    TINYINT(1)  NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS two_fa_code       VARCHAR(10) NULL,
+    ADD COLUMN IF NOT EXISTS two_fa_code_expiry DATETIME   NULL;

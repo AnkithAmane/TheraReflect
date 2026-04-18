@@ -2,3 +2,7 @@ ai_service/venv/
 .idea/
 target/
 *.class
+.classpath
+.factorypath
+.project
+.settings/

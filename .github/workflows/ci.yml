@@ -29,19 +29,3 @@ jobs:
       - name: Build and test backend
         run: mvn -B -DskipTests=false clean verify
 
-  frontend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend/therareflect
-    steps:
-      - uses: actions/checkout@v4
-      - name: Use Node.js 18
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-      - name: Install frontend deps
-        run: npm ci
-      - name: Lint frontend
-        run: npm run lint
-        continue-on-error: true

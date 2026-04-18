@@ -7,6 +7,7 @@ import com.example.mentalhealth.entity.Therapist;
 import com.example.mentalhealth.repository.MatchRepository;
 import com.example.mentalhealth.service.AppointmentService;
 import com.example.mentalhealth.service.PatientService;
+import com.example.mentalhealth.service.TherapistService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -23,48 +24,44 @@ import java.util.stream.Collectors;
 @Controller
 public class AppointmentController {
 
-    @Autowired
-    private AppointmentService appointmentService;
+    @Autowired private AppointmentService appointmentService;
+    @Autowired private MatchRepository    matchRepository;
+    @Autowired private PatientService     patientService;
+    @Autowired private TherapistService   therapistService;
 
-    @Autowired
-    private MatchRepository matchRepository;
+    // Helper — load therapist from session
+    private Therapist getTherapistFromSession(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null || !"therapist".equals(session.getAttribute("userType"))) return null;
+        return therapistService.findById(userId);
+    }
 
-    @Autowired
-    private PatientService patientService;
-
-    // 1. Show List of Appointments
     @GetMapping("/therapist/appointments")
     public String viewAppointments(HttpSession session, Model model) {
-        Therapist therapist = (Therapist) session.getAttribute("user");
-        if (therapist == null || !"therapist".equals(session.getAttribute("userType"))) {
-            return "redirect:/login";
-        }
+        Therapist therapist = getTherapistFromSession(session);
+        if (therapist == null) return "redirect:/login";
 
         List<Appointment> appointments = appointmentService.getAppointmentsForTherapist(therapist);
         model.addAttribute("appointments", appointments);
-        return "therapist-appointments"; // We will create this HTML next
+        return "therapist-appointments";
     }
 
-    // 2. Show the "Book Appointment" Form
     @GetMapping("/therapist/book-appointment")
     public String showBookingForm(HttpSession session, Model model) {
-        Therapist therapist = (Therapist) session.getAttribute("user");
+        Therapist therapist = getTherapistFromSession(session);
         if (therapist == null) return "redirect:/login";
 
-        // Get only the patients currently assigned to this therapist
         List<PatientTherapistMatch> matches = matchRepository.findByTherapistAndStatus(
                 therapist, PatientTherapistMatch.MatchStatus.ACCEPTED);
 
-        // Extract the Patient objects from the matches
         List<Patient> myPatients = matches.stream()
                 .map(PatientTherapistMatch::getPatient)
                 .collect(Collectors.toList());
 
         model.addAttribute("patients", myPatients);
-        return "book-appointment"; // We will create this HTML next
+        return "book-appointment";
     }
 
-    // 3. Process the Booking
     @PostMapping("/therapist/book-appointment")
     public String bookAppointment(
             @RequestParam("patientId") Long patientId,
@@ -73,11 +70,10 @@ public class AppointmentController {
             @RequestParam(value = "notes", required = false) String notes,
             HttpSession session) {
 
-        Therapist therapist = (Therapist) session.getAttribute("user");
+        Therapist therapist = getTherapistFromSession(session);
         if (therapist == null) return "redirect:/login";
 
         Patient patient = patientService.findById(patientId);
-
         appointmentService.scheduleAppointment(therapist, patient, appointmentTime, meetingLink, notes);
 
         return "redirect:/therapist/appointments";

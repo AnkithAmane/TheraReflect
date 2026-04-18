@@ -1,101 +1,235 @@
+"""
+TheraReflect AI Service
+=======================
+Endpoints:
+  POST /analyze   – Emotion classification + summary + AI-generated suggestions
+  GET  /health    – Liveness check
+  GET  /metrics   – Live model performance metrics (pulls real data from Spring API)
+"""
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from transformers import AutoTokenizer, AutoModelForSequenceClassification, AutoModelForSeq2SeqLM
+from transformers import (
+    AutoTokenizer,
+    AutoModelForSequenceClassification,
+    AutoModelForSeq2SeqLM,
+)
 import torch
 import torch.nn.functional as F
+import time
+import requests
 
 app = Flask(__name__)
 CORS(app)
 
-print("🚀 AI ENGINE: SUB-CATEGORY DISPLAY MODE...")
+SPRING_METRICS_URL = "http://127.0.0.1:8081/api/metrics"
 
-# 1. DIAGNOSIS MODEL (28 Emotions)
-m_name = "SamLowe/roberta-base-go_emotions" 
-m_tokenizer = AutoTokenizer.from_pretrained(m_name)
-m_model = AutoModelForSequenceClassification.from_pretrained(m_name)
+print("🚀 TheraReflect AI Engine – loading models…")
+_load_start = time.time()
 
-# 2. SUMMARY MODEL
-b_name = "facebook/bart-large-cnn"
-b_tokenizer = AutoTokenizer.from_pretrained(b_name)
-b_model = AutoModelForSeq2SeqLM.from_pretrained(b_name)
+CLS_NAME      = "SamLowe/roberta-base-go_emotions"
+cls_tokenizer = AutoTokenizer.from_pretrained(CLS_NAME)
+cls_model     = AutoModelForSequenceClassification.from_pretrained(CLS_NAME)
+cls_model.eval()
 
-def map_clinical_label(label):
-    label = label.lower()
-    if label in ['remorse', 'grief', 'sadness', 'disappointment']: return "Depression"
-    elif label in ['nervousness', 'fear', 'anxiety', 'embarrassment']: return "Anxiety"
-    elif label == 'desire': return "Addiction" 
-    elif label in ['anger', 'annoyance', 'disapproval', 'disgust']: return "Stress"
-    elif label in ['joy', 'love', 'excitement', 'optimism', 'pride', 'relief', 'gratitude']: return "Positive"
-    elif label in ['confusion', 'surprise']: return "Cognitive Distress"
-    else: return "General Observation"
+GEN_NAME      = "facebook/bart-large-cnn"
+gen_tokenizer = AutoTokenizer.from_pretrained(GEN_NAME)
+gen_model     = AutoModelForSeq2SeqLM.from_pretrained(GEN_NAME)
+gen_model.eval()
 
-@app.route('/analyze', methods=['POST'])
-def analyze():
-    try:
-        data = request.json
-        text = data.get('text', '')
-        if not text: return jsonify({"error": "No text provided"}), 400
+_load_time = round(time.time() - _load_start, 1)
+print(f"✅ Models loaded in {_load_time}s")
 
-        # --- PART 1: DIAGNOSIS (SUB-CATEGORY DISPLAY) ---
-        inputs = m_tokenizer(text, return_tensors="pt", truncation=True, max_length=512)
-        with torch.no_grad():
-            outputs = m_model(**inputs)
-        
-        probs = F.softmax(outputs.logits, dim=-1)
-        
-        # Get Top 3 Raw Emotions
-        top_3_probs, top_3_indices = torch.topk(probs, 3)
-        
-        breakdown_parts = []
-        
-        # FIX: GUARANTEE PRIMARY DIAGNOSIS IS NEVER NULL
-        top_idx_0 = top_3_indices[0][0].item()
-        top_raw_label_0 = m_model.config.id2label[top_idx_0].capitalize()
-        primary_diagnosis = map_clinical_label(top_raw_label_0) 
-        
-        for i in range(3):
-            prob_percent = int(top_3_probs[0][i].item() * 100)
-            
-            # Show everything above 1% to ensure breakdown isn't empty
-            if prob_percent < 1: continue
-            
-            idx = top_3_indices[0][i].item()
-            raw_label = m_model.config.id2label[idx].capitalize() 
-            clinical_label = map_clinical_label(raw_label)        
-            
-            # LOGIC: How to display it?
-            if clinical_label == "Positive":
-                display_str = f"{raw_label} ({prob_percent}%)"
-            else:
-                display_str = f"{raw_label} ({clinical_label}) {prob_percent}%"
-                
-            breakdown_parts.append(display_str)
-            
-        final_breakdown_string = ", ".join(breakdown_parts)
+CLINICAL_MAP = {
+    "remorse": "Depression", "grief": "Depression",
+    "sadness": "Depression", "disappointment": "Depression",
+    "nervousness": "Anxiety", "fear": "Anxiety",
+    "anxiety": "Anxiety", "embarrassment": "Anxiety",
+    "desire": "Addiction",
+    "anger": "Stress", "annoyance": "Stress",
+    "disapproval": "Stress", "disgust": "Stress",
+    "joy": "Positive", "love": "Positive", "excitement": "Positive",
+    "optimism": "Positive", "pride": "Positive",
+    "relief": "Positive", "gratitude": "Positive",
+    "confusion": "Cognitive Distress", "surprise": "Cognitive Distress",
+    "realization": "Cognitive Distress", "curiosity": "Cognitive Distress",
+    "caring": "Positive", "amusement": "Positive",
+    "approval": "Positive", "neutral": "General Observation",
+}
 
-        # --- PART 2: SUMMARY (HALLUCINATION FIXED) ---
-        inputs = b_tokenizer([text], max_length=1024, return_tensors="pt", truncation=True)
-        summary_ids = b_model.generate(
-            inputs["input_ids"], 
-            num_beams=4, 
-            max_length=60,      # LOWERED max length
-            min_length=5,       # LOWERED min length to stop AI from inventing sentences
-            length_penalty=1.0, 
-            early_stopping=True
+SUGGESTION_PROMPTS = {
+    "Depression": (
+        "A person is feeling depressed and sad. They wrote: \"{text}\"\n"
+        "Write 4 specific, compassionate, evidence-based mental health suggestions "
+        "to help them feel better today. Each suggestion should be actionable and start with an emoji."
+    ),
+    "Anxiety": (
+        "A person is feeling anxious and worried. They wrote: \"{text}\"\n"
+        "Write 4 specific, calming, evidence-based suggestions to help reduce their anxiety. "
+        "Each suggestion should be practical and start with an emoji."
+    ),
+    "Stress": (
+        "A person is feeling stressed and overwhelmed. They wrote: \"{text}\"\n"
+        "Write 4 specific, grounding, evidence-based suggestions to help them manage stress. "
+        "Each suggestion should be actionable and start with an emoji."
+    ),
+    "Positive": (
+        "A person is feeling positive and happy. They wrote: \"{text}\"\n"
+        "Write 4 suggestions to help them maintain this positive energy. "
+        "Each should be encouraging and start with an emoji."
+    ),
+    "Cognitive Distress": (
+        "A person feels confused and mentally distressed. They wrote: \"{text}\"\n"
+        "Write 4 specific, clarity-focused suggestions to help them organise their thoughts. "
+        "Each suggestion should be structured and start with an emoji."
+    ),
+    "Addiction": (
+        "A person is struggling with addictive urges. They wrote: \"{text}\"\n"
+        "Write 4 compassionate, recovery-focused suggestions to help them. "
+        "Each suggestion should be supportive and start with an emoji."
+    ),
+    "General Observation": (
+        "A person wrote about their day in a mental health journal: \"{text}\"\n"
+        "Write 4 general wellness suggestions to support their mental health. "
+        "Each suggestion should be practical and start with an emoji."
+    ),
+}
+
+def map_clinical_label(raw_label: str) -> str:
+    return CLINICAL_MAP.get(raw_label.lower(), "General Observation")
+
+def generate_text(prompt: str, max_new_tokens: int = 150) -> str:
+    inputs = gen_tokenizer([prompt], max_length=512, truncation=True, return_tensors="pt")
+    with torch.no_grad():
+        ids = gen_model.generate(
+            inputs["input_ids"],
+            num_beams=4, max_new_tokens=max_new_tokens,
+            min_length=20, length_penalty=1.2,
+            early_stopping=True, no_repeat_ngram_size=3,
         )
-        summary = b_tokenizer.decode(summary_ids[0], skip_special_tokens=True)
+    return gen_tokenizer.decode(ids[0], skip_special_tokens=True).strip()
 
-        # --- RETURN EXACT KEYS YOUR JAVA EXPECTS ---
-        return jsonify({ 
-            "diagnosis": primary_diagnosis,      
-            "breakdown": final_breakdown_string, 
-            "summary": summary 
+def generate_suggestions(journal_text: str, clinical_category: str) -> list:
+    prompt_template = SUGGESTION_PROMPTS.get(clinical_category, SUGGESTION_PROMPTS["General Observation"])
+    truncated = journal_text[:300]
+    prompt = prompt_template.format(text=truncated)
+    raw = generate_text(prompt, max_new_tokens=200)
+    suggestions = []
+    for line in raw.split("\n"):
+        line = line.strip()
+        for prefix in ["1.", "2.", "3.", "4.", "-", "•", "*"]:
+            if line.startswith(prefix):
+                line = line[len(prefix):].strip()
+                break
+        if len(line) > 15:
+            suggestions.append(line)
+    suggestions = suggestions[:4]
+    if not suggestions:
+        suggestions = [
+            "🌿 Take a short walk outside to clear your mind.",
+            "💧 Stay hydrated and have a nourishing meal.",
+            "📓 Keep journaling — patterns become visible over time.",
+            "🤝 Share how you're feeling with your therapist.",
+        ]
+    return suggestions
+
+
+@app.route("/analyze", methods=["POST"])
+def analyze():
+    t0 = time.time()
+    try:
+        data = request.json or {}
+        text = data.get("text", "").strip()
+        if not text:
+            return jsonify({"error": "No text provided"}), 400
+
+        enc = cls_tokenizer(text, return_tensors="pt", truncation=True, max_length=512)
+        with torch.no_grad():
+            logits = cls_model(**enc).logits
+        probs = F.softmax(logits, dim=-1)
+        top3_probs, top3_idx = torch.topk(probs, 3)
+
+        primary_raw        = cls_model.config.id2label[top3_idx[0][0].item()].capitalize()
+        primary_diagnosis  = map_clinical_label(primary_raw)
+        primary_confidence = float(top3_probs[0][0].item())
+
+        parts = []
+        for i in range(3):
+            pct = int(top3_probs[0][i].item() * 100)
+            if pct < 1: continue
+            raw      = cls_model.config.id2label[top3_idx[0][i].item()].capitalize()
+            clinical = map_clinical_label(raw)
+            if clinical == "Positive":
+                parts.append(f"{raw} ({pct}%)")
+            else:
+                parts.append(f"{raw} → {clinical} ({pct}%)")
+        breakdown = ", ".join(parts)
+
+        sentiment_map = {
+            "Positive": 0.85, "General Observation": 0.0,
+            "Stress": -0.3, "Cognitive Distress": -0.4,
+            "Anxiety": -0.65, "Addiction": -0.7, "Depression": -0.85,
+        }
+        sentiment_score = sentiment_map.get(primary_diagnosis, -0.1)
+
+        b_enc = gen_tokenizer([text], max_length=1024, truncation=True, return_tensors="pt")
+        with torch.no_grad():
+            s_ids = gen_model.generate(
+                b_enc["input_ids"], num_beams=4,
+                max_new_tokens=60, min_length=5,
+                length_penalty=1.0, early_stopping=True,
+            )
+        summary = gen_tokenizer.decode(s_ids[0], skip_special_tokens=True)
+
+        suggestions = generate_suggestions(text, primary_diagnosis)
+        elapsed_ms  = round((time.time() - t0) * 1000)
+
+        return jsonify({
+            "diagnosis":       primary_diagnosis,
+            "breakdown":       breakdown,
+            "summary":         summary,
+            "suggestions":     suggestions,
+            "sentiment_score": sentiment_score,
+            "confidence":      round(primary_confidence * 100, 1),
+            "inference_ms":    elapsed_ms,
         })
 
-    except Exception as e:
-        print(f"ERROR: {e}")
-        return jsonify({"error": str(e)}), 500
+    except Exception as exc:
+        print(f"[ERROR /analyze] {exc}")
+        return jsonify({"error": str(exc)}), 500
 
-if __name__ == '__main__':
-    print("\n✅ AI SERVICE READY (SUB-CATEGORY MODE)")
+
+@app.route("/metrics", methods=["GET"])
+def metrics():
+    """
+    Fetches real computed metrics from the Spring Boot /api/metrics endpoint
+    and adds AI model metadata alongside. Every number is derived from actual
+    user data — nothing is hardcoded.
+    """
+    try:
+        resp = requests.get(SPRING_METRICS_URL, timeout=10)
+        db_metrics = resp.json()
+    except Exception as e:
+        db_metrics = {"error": f"Could not reach Spring metrics API: {str(e)}"}
+
+    return jsonify({
+        "source": "TheraReflect live database + AI model metadata",
+        "ai_models": {
+            "classifier":     CLS_NAME,
+            "generator":      GEN_NAME,
+            "load_time_s":    _load_time,
+            "clinical_categories": list(set(CLINICAL_MAP.values())),
+            "raw_labels_mapped": len(CLINICAL_MAP),
+        },
+        "live_db_metrics": db_metrics,
+    })
+
+
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok", "models_loaded": True, "load_time_s": _load_time})
+
+
+if __name__ == "__main__":
+    print("\n✅ TheraReflect AI Service ready on port 5000")
     app.run(port=5000, debug=False)

@@ -22,9 +22,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PatientController {
 
-    private final PatientService patientService;
-    private final TherapistService therapistService;
-    private final MatchRepository matchRepository;
+    private final PatientService     patientService;
+    private final TherapistService   therapistService;
+    private final MatchRepository    matchRepository;
     private final AppointmentService appointmentService;
 
     @PostMapping("/api/create")
@@ -33,33 +33,34 @@ public class PatientController {
         return patientService.savePatient(patient);
     }
 
-    // --- BROWSE THERAPISTS (With Switch/Connect Logic) ---
+    // Helper — load patient from session, returns null if not logged in
+    private Patient getPatientFromSession(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) return null;
+        return patientService.findById(userId);
+    }
+
     @GetMapping("/browse-therapists")
     public String browseTherapists(Model model, HttpSession session) {
-        Patient patient = (Patient) session.getAttribute("user");
-
+        Patient patient = getPatientFromSession(session);
         if (patient == null) return "redirect:/login";
 
         List<Therapist> therapists = therapistService.findAll();
         model.addAttribute("therapists", therapists);
 
-        // Check if patient has an active therapist (to toggle buttons in the view)
         Therapist activeTherapist = patientService.getConnectedTherapist(patient);
         model.addAttribute("activeTherapist", activeTherapist);
 
         return "therapist-list";
     }
 
-    // --- CONNECTION REQUEST ---
     @PostMapping("/request-connection")
     public String requestConnection(@RequestParam("therapistId") Long therapistId,
                                     HttpSession session,
                                     RedirectAttributes redirectAttributes) {
-
-        Patient patient = (Patient) session.getAttribute("user");
+        Patient patient = getPatientFromSession(session);
         if (patient == null) return "redirect:/login";
 
-        // Check if already connected?
         if (patientService.getConnectedTherapist(patient) != null) {
             redirectAttributes.addFlashAttribute("error", "You already have a therapist! Please switch or exit first.");
             return "redirect:/patient/dashboard";
@@ -79,7 +80,7 @@ public class PatientController {
 
     @GetMapping("/appointments")
     public String viewMyAppointments(HttpSession session, Model model) {
-        Patient patient = (Patient) session.getAttribute("user");
+        Patient patient = getPatientFromSession(session);
         if (patient == null) return "redirect:/login";
 
         List<Appointment> myAppointments = appointmentService.getAppointmentsForPatient(patient);
@@ -88,10 +89,9 @@ public class PatientController {
         return "patient-appointments";
     }
 
-    // --- SAFE EXIT (Action) ---
     @PostMapping("/safe-exit")
     public String safeExit(HttpSession session, RedirectAttributes redirectAttributes) {
-        Patient patient = (Patient) session.getAttribute("user");
+        Patient patient = getPatientFromSession(session);
         if (patient == null) return "redirect:/login";
 
         patientService.dischargeTherapist(patient);
@@ -100,12 +100,11 @@ public class PatientController {
         return "redirect:/patient/dashboard";
     }
 
-    // --- SWITCH THERAPIST (Action) ---
     @PostMapping("/switch-therapist")
     public String switchTherapist(@RequestParam("newTherapistId") Long newTherapistId,
                                   HttpSession session,
                                   RedirectAttributes redirectAttributes) {
-        Patient patient = (Patient) session.getAttribute("user");
+        Patient patient = getPatientFromSession(session);
         if (patient == null) return "redirect:/login";
 
         patientService.switchTherapist(patient, newTherapistId);
